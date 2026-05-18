@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Focusly — ADHD Companion App</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple-deep: #2D1B69;
+    --purple-mid: #4C3699;
+    --purple-soft: #7B68CC;
+    --purple-pale: #EAE6FF;
+    --purple-lightest: #F5F3FF;
+    --teal: #0D9E7A;
+    --teal-pale: #E0F5EE;
+    --coral: #E8602A;
+    --coral-pale: #FEF0EA;
+    --amber: #C47B12;
+    --amber-pale: #FEF3E2;
+    --text-primary: #1A1228;
+    --text-secondary: #5A5270;
+    --text-muted: #9990B0;
+    --border: rgba(76,54,153,0.12);
+    --surface: #FAFAFE;
+    --white: #ffffff;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    background: var(--purple-deep);
+    padding: 60px 24px;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 20% 50%, rgba(124,104,210,0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 50% at 80% 30%, rgba(13,158,122,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 70% 80%, rgba(232,96,42,0.1) 0%, transparent 60%);
+  }
+
+  .floating-dots {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .dot {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    animation: float linear infinite;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0.04; }
+    50% { opacity: 0.12; }
+    100% { transform: translateY(-120px) rotate(360deg); opacity: 0.04; }
+  }
+
+  .hero-content {
+    position: relative;
+    text-align: center;
+    max-width: 680px;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    color: rgba(255,255,255,0.75);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    border-radius: 100px;
+    margin-bottom: 28px;
+    backdrop-filter: blur(10px);
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .pulse-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #4DFFC8;
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.6; }
+  }
+
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(52px, 9vw, 88px);
+    color: #fff;
+    line-height: 1.0;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    background: linear-gradient(135deg, #A78BFA, #4DFFC8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 17px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+    max-width: 480px;
+    margin: 0 auto 40px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .hero-tag {
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 6px 14px;
+    border-radius: 100px;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    color: var(--purple-deep);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 14px 32px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: fadeUp 0.6s 0.4s ease both;
+    text-decoration: none;
+  }
+  .hero-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.25); }
+  .hero-cta svg { transition: transform 0.2s; }
+  .hero-cta:hover svg { transform: translateY(4px); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px; left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: rgba(255,255,255,0.35);
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    animation: fadeUp 0.6s 0.8s ease both;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: rgba(255,255,255,0.2);
+    animation: scrollLine 2s ease infinite;
+  }
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; opacity: 0; }
+    40% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+    60% { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+    100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 80px 24px; max-width: 960px; margin: 0 auto; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--purple-soft);
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(30px, 5vw, 46px);
+    line-height: 1.1;
+    letter-spacing: -1px;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+  }
+
+  .section-body {
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--text-secondary);
+    line-height: 1.75;
+    max-width: 560px;
+  }
+
+  /* ── PROBLEM SECTION ── */
+  .problem-section { background: var(--white); }
+  .problem-inner { max-width: 960px; margin: 0 auto; padding: 80px 24px; }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-top: 48px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s;
+    cursor: default;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+  }
+  .stat-card.c1::before { background: var(--purple-soft); }
+  .stat-card.c2::before { background: var(--teal); }
+  .stat-card.c3::before { background: var(--coral); }
+  .stat-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(45,27,105,0.1); }
+
+  .stat-number {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-card.c1 .stat-number { color: var(--purple-mid); }
+  .stat-card.c2 .stat-number { color: var(--teal); }
+  .stat-card.c3 .stat-number { color: var(--coral); }
+
+  .stat-label { font-size: 14px; color: var(--text-secondary); line-height: 1.5; font-weight: 300; }
+
+  /* ── APP DEMO ── */
+  .demo-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+    margin-top: 56px;
+  }
+  @media (max-width: 700px) { .demo-wrap { grid-template-columns: 1fr; } }
+
+  .demo-phone {
+    background: var(--purple-deep);
+    border-radius: 48px;
+    border: 8px solid #1A1030;
+    box-shadow: 0 40px 80px rgba(45,27,105,0.35);
+    overflow: hidden;
+    position: sticky;
+    top: 40px;
+    width: 280px;
+    height: 580px;
+    flex-shrink: 0;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .phone-notch {
+    background: #0A0718;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .notch-pill {
+    width: 80px; height: 14px;
+    background: #1A1030;
+    border-radius: 10px;
+  }
+
+  .phone-status {
+    background: var(--purple-deep);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 16px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.6);
+  }
+  .brand-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0.5px;
+  }
+
+  .phone-screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #F8F7FF;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .screen-panel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  .screen-panel.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .screen-header {
+    padding: 16px 16px 12px;
+    background: var(--purple-deep);
+    color: #fff;
+  }
+  .screen-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+  .screen-header p { font-size: 11px; opacity: 0.6; margin-top: 2px; font-weight: 300; }
+
+  .screen-body { flex: 1; padding: 14px; overflow-y: auto; }
+
+  .mini-card {
+    background: #fff;
+    border: 1px solid rgba(76,54,153,0.1);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform 0.2s;
+    cursor: default;
+  }
+  .mini-card:hover { transform: translateX(3px); }
+  .mini-icon {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .mini-icon.purple { background: var(--purple-pale); }
+  .mini-icon.teal { background: var(--teal-pale); }
+  .mini-icon.coral { background: var(--coral-pale); }
+  .mini-icon.amber { background: var(--amber-pale); }
+  .mini-title { font-size: 12px; font-weight: 500; color: var(--text-primary); }
+  .mini-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+  .mini-stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .mini-stat {
+    background: #fff;
+    border: 1px solid rgba(76,54,153,0.1);
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+  }
+  .mini-stat-num { font-size: 22px; font-weight: 500; color: var(--purple-mid); }
+  .mini-stat-lbl { font-size: 9px; color: var(--text-muted); margin-top: 2px; }
+
+  .mini-pill-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .mini-pill {
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    border: 1px solid rgba(76,54,153,0.15);
+    color: var(--text-muted);
+  }
+  .mini-pill.active { background: var(--purple-deep); color: #fff; border-color: var(--purple-deep); }
+
+  .mini-product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mini-product {
+    background: #fff;
+    border: 1px solid rgba(76,54,153,0.1);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .mini-product-img {
+    height: 56px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    background: var(--purple-lightest);
+  }
+  .mini-product-info { padding: 6px 8px; }
+  .mini-product-name { font-size: 10px; font-weight: 500; color: var(--text-primary); }
+  .mini-product-price { font-size: 10px; color: var(--purple-soft); margin-top: 1px; }
+
+  .phone-nav {
+    display: flex;
+    background: #fff;
+    border-top: 1px solid rgba(76,54,153,0.08);
+    padding: 8px 0 10px;
+  }
+  .phone-nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 9px;
+    color: var(--text-muted);
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    padding: 4px 0;
+    transition: color 0.2s;
+  }
+  .phone-nav-btn span { font-size: 18px; line-height: 1; }
+  .phone-nav-btn.active { color: var(--purple-mid); }
+
+  .demo-tabs { display: flex; flex-direction: column; gap: 14px; }
+
+  .feature-tab {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .feature-tab::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--purple-soft);
+    transform: scaleY(0);
+    transform-origin: center;
+    transition: transform 0.25s;
+  }
+  .feature-tab.active {
+    border-color: rgba(76,54,153,0.3);
+    background: var(--purple-lightest);
+    box-shadow: 0 4px 20px rgba(45,27,105,0.08);
+  }
+  .feature-tab.active::after { transform: scaleY(1); }
+  .feature-tab:hover:not(.active) { border-color: rgba(76,54,153,0.2); }
+
+  .tab-header { display: flex; align-items: center; gap: 12px; }
+  .tab-icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .tab-title { font-size: 15px; font-weight: 500; color: var(--text-primary); }
+  .tab-sub { font-size: 13px; color: var(--text-muted); margin-top: 1px; font-weight: 300; }
+  .tab-body {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    font-weight: 300;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+  .feature-tab.active .tab-body { display: block; }
+
+  .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .feature-tag {
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 100px;
+    background: rgba(76,54,153,0.08);
+    color: var(--purple-mid);
+  }
+
+  /* ── VISION ── */
+  .vision-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-top: 48px;
+  }
+  .vision-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 24px;
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .vision-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(45,27,105,0.08); }
+  .vision-emoji { font-size: 28px; margin-bottom: 16px; }
+  .vision-title { font-size: 15px; font-weight: 500; color: var(--text-primary); margin-bottom: 8px; }
+  .vision-text { font-size: 13px; color: var(--text-secondary); line-height: 1.65; font-weight: 300; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--purple-deep);
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    padding: 48px 24px;
+    font-size: 13px;
+    font-weight: 300;
+  }
+  footer strong { color: #fff; font-weight: 500; }
+  .footer-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: #fff;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .footer-logo em { font-style: italic; opacity: 0.5; }
+
+  /* ── REVEAL ANIMATIONS ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.65s ease, transform 0.65s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="floating-dots" id="dots"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <div class="pulse-dot"></div>
+      App Concept · 2025
+    </div>
+    <h1 class="hero-title">Focus<em>ly</em></h1>
+    <p class="hero-sub">A compassionate companion app for ADHDers navigating relationships, finances, and career — built around real science and shared experience.</p>
+    <div class="hero-tags">
+      <span class="hero-tag">Mental Wellness</span>
+      <span class="hero-tag">Community</span>
+      <span class="hero-tag">Expert Content</span>
+      <span class="hero-tag">Therapy Access</span>
+      <span class="hero-tag">Neurodivergent Care</span>
+    </div>
+    <a href="#features" class="hero-cta">
+      Explore the app
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path d="M12 5v14M5 12l7 7 7-7"/>
+      </svg>
+    </a>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    scroll
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<div class="problem-section">
+  <div class="problem-inner">
+    <div class="reveal">
+      <div class="section-label">The Problem</div>
+      <h2 class="section-title">ADHD doesn't fit neatly into a to-do list.</h2>
+      <p class="section-body">Over 366 million adults worldwide live with ADHD — yet most apps treat it as a productivity problem. Focusly is built for the full, messy reality: relationships, money, identity, and finding your people.</p>
+    </div>
+    <div class="stat-grid reveal">
+      <div class="stat-card c1">
+        <div class="stat-number">366M</div>
+        <div class="stat-label">adults worldwide diagnosed with ADHD</div>
+      </div>
+      <div class="stat-card c2">
+        <div class="stat-number">3×</div>
+        <div class="stat-label">higher risk of financial difficulty vs. neurotypical adults</div>
+      </div>
+      <div class="stat-card c3">
+        <div class="stat-number">70%</div>
+        <div class="stat-label">of ADHDers report significant relationship strain</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES / DEMO -->
+<section id="features">
+  <div class="reveal">
+    <div class="section-label">The App</div>
+    <h2 class="section-title">Four tabs. One community.</h2>
+    <p class="section-body">Tap a feature to explore each section of Focusly — and see it come to life in the interactive phone mockup.</p>
+  </div>
+  <div class="demo-wrap reveal">
+    <!-- Phone -->
+    <div class="demo-phone">
+      <div class="phone-notch"><div class="notch-pill"></div></div>
+      <div class="phone-status">
+        <span>9:41</span>
+        <span class="brand-text">Focusly</span>
+        <span>◈ ▊</span>
+      </div>
+      <div class="phone-screen">
+
+        <!-- Dashboard -->
+        <div class="screen-panel active" id="panel-dashboard">
+          <div class="screen-header">
+            <h2>Dashboard</h2>
+            <p>Good morning, Alex ✦</p>
+          </div>
+          <div class="screen-body">
+            <div class="mini-stat-row">
+              <div class="mini-stat"><div class="mini-stat-num">7</div><div class="mini-stat-lbl">Day streak</div></div>
+              <div class="mini-stat"><div class="mini-stat-num">😌</div><div class="mini-stat-lbl">Mood today</div></div>
+            </div>
+            <div class="mini-card" style="background:var(--purple-deep);border-color:transparent;margin-bottom:10px">
+              <div style="font-size:14px">✦</div>
+              <div>
+                <div class="mini-title" style="color:#fff;font-size:11px">Daily insight</div>
+                <div class="mini-sub" style="color:rgba(255,255,255,0.55)">Managing hyperfocus at work</div>
+              </div>
+            </div>
+            <div style="font-size:9px;font-weight:500;letter-spacing:1.5px;color:var(--text-muted);text-transform:uppercase;margin-bottom:8px">My areas</div>
+            <div class="mini-card"><div class="mini-icon teal">💼</div><div><div class="mini-title">Career & academic</div><div class="mini-sub">4 saved articles</div></div></div>
+            <div class="mini-card"><div class="mini-icon coral">❤️</div><div><div class="mini-title">Relationships</div><div class="mini-sub">2 saved · podcast pending</div></div></div>
+            <div class="mini-card"><div class="mini-icon amber">💰</div><div><div class="mini-title">Financial habits</div><div class="mini-sub">New article available</div></div></div>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="screen-panel" id="panel-content">
+          <div class="screen-header">
+            <h2>Content</h2>
+            <p>Articles, podcasts & community</p>
+          </div>
+          <div class="screen-body">
+            <div class="mini-pill-row">
+              <div class="mini-pill active">All</div>
+              <div class="mini-pill">Articles</div>
+              <div class="mini-pill">Podcasts</div>
+              <div class="mini-pill">Community</div>
+            </div>
+            <div style="font-size:9px;font-weight:500;letter-spacing:1.5px;color:var(--text-muted);text-transform:uppercase;margin-bottom:8px">Featured</div>
+            <div class="mini-card"><div class="mini-icon purple">📄</div><div><div class="mini-title">Why ADHDers overspend</div><div class="mini-sub">Dr. Ned Hallowell · 5 min</div></div></div>
+            <div class="mini-card"><div class="mini-icon coral">🎙️</div><div><div class="mini-title">Paris Hilton on ADHD</div><div class="mini-sub">Celebrity Stories · 38 min</div></div></div>
+            <div class="mini-card"><div class="mini-icon teal">🎙️</div><div><div class="mini-title">Adam Levine: focus & music</div><div class="mini-sub">Celebrity Stories · 44 min</div></div></div>
+            <div class="mini-card"><div class="mini-icon amber">👥</div><div><div class="mini-title">"I budgeted for 30 days!"</div><div class="mini-sub">Community post · 24 replies</div></div></div>
+          </div>
+        </div>
+
+        <!-- Wellness -->
+        <div class="screen-panel" id="panel-wellness">
+          <div class="screen-header">
+            <h2>Wellness</h2>
+            <p>Mind, therapy & clinics</p>
+          </div>
+          <div class="screen-body">
+            <div style="font-size:9px;font-weight:500;letter-spacing:1.5px;color:var(--text-muted);text-transform:uppercase;margin-bottom:8px">Meditation</div>
+            <div class="mini-card"><div class="mini-icon purple" style="font-size:14px">🧘</div><div style="flex:1"><div class="mini-title">Grounding · 5 min</div><div class="mini-sub">Breath · Beginner</div></div><span style="font-size:16px;color:var(--purple-soft)">▶</span></div>
+            <div class="mini-card"><div class="mini-icon teal" style="font-size:14px">🌿</div><div style="flex:1"><div class="mini-title">Body scan · 15 min</div><div class="mini-sub">Intermediate</div></div><span style="font-size:16px;color:var(--purple-soft)">▶</span></div>
+            <div style="font-size:9px;font-weight:500;letter-spacing:1.5px;color:var(--text-muted);text-transform:uppercase;margin:8px 0">Therapists</div>
+            <div class="mini-card">
+              <div style="width:34px;height:34px;border-radius:50%;background:var(--purple-pale);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--purple-mid);flex-shrink:0">DK</div>
+              <div><div class="mini-title">Dr. Diana Kim</div><div class="mini-sub">ADHD · Relationships · $90/session</div></div>
+            </div>
+            <div class="mini-card">
+              <div style="width:34px;height:34px;border-radius:50%;background:var(--teal-pale);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--teal);flex-shrink:0">MR</div>
+              <div><div class="mini-title">Dr. Marcus Reid</div><div class="mini-sub">Career · Executive fn. · $75/session</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shop -->
+        <div class="screen-panel" id="panel-shop">
+          <div class="screen-header">
+            <h2>Shop</h2>
+            <p>ADHD-friendly marketplace</p>
+          </div>
+          <div class="screen-body">
+            <div class="mini-pill-row" style="margin-bottom:10px">
+              <div class="mini-pill active">All</div>
+              <div class="mini-pill">Focus</div>
+              <div class="mini-pill">Seating</div>
+            </div>
+            <div class="mini-product-grid">
+              <div class="mini-product"><div class="mini-product-img">🧸</div><div class="mini-product-info"><div class="mini-product-name">Fidget cube</div><div class="mini-product-price">$14.99</div></div></div>
+              <div class="mini-product"><div class="mini-product-img">🪑</div><div class="mini-product-info"><div class="mini-product-name">Wobble chair</div><div class="mini-product-price">$129</div></div></div>
+              <div class="mini-product"><div class="mini-product-img">📓</div><div class="mini-product-info"><div class="mini-product-name">ADHD planner</div><div class="mini-product-price">$22</div></div></div>
+              <div class="mini-product"><div class="mini-product-img">🎧</div><div class="mini-product-info"><div class="mini-product-name">Noise-cancel buds</div><div class="mini-product-price">$49</div></div></div>
+            </div>
+            <div style="background:var(--purple-deep);border-radius:14px;padding:14px;margin-top:10px;text-align:center">
+              <div style="font-size:12px;font-weight:500;color:#fff;margin-bottom:4px">Support Focusly 💜</div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.6);margin-bottom:10px">Keep the community free & growing</div>
+              <div style="background:#fff;color:var(--purple-deep);font-size:11px;font-weight:500;padding:7px;border-radius:8px">Donate</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="phone-nav">
+        <button class="phone-nav-btn active" data-tab="dashboard" onclick="switchPhoneTab('dashboard')"><span>⊞</span>Dashboard</button>
+        <button class="phone-nav-btn" data-tab="content" onclick="switchPhoneTab('content')"><span>📖</span>Content</button>
+        <button class="phone-nav-btn" data-tab="wellness" onclick="switchPhoneTab('wellness')"><span>🌿</span>Wellness</button>
+        <button class="phone-nav-btn" data-tab="shop" onclick="switchPhoneTab('shop')"><span>🛍️</span>Shop</button>
+      </div>
+    </div>
+
+    <!-- Feature tabs -->
+    <div class="demo-tabs">
+      <div class="feature-tab active" onclick="selectFeature('dashboard', this)">
+        <div class="tab-header">
+          <div class="tab-icon" style="background:var(--purple-pale)">⊞</div>
+          <div><div class="tab-title">Personal Dashboard</div><div class="tab-sub">Your daily ADHD home base</div></div>
+        </div>
+        <div class="tab-body">
+          Track your focus streak, log your mood, and get a daily expert insight personalised to your three core challenge areas — relationships, finances, or career. The dashboard is calm, not overwhelming.
+          <div class="tag-list">
+            <span class="feature-tag">Mood check-in</span>
+            <span class="feature-tag">Focus streak</span>
+            <span class="feature-tag">Daily insight</span>
+            <span class="feature-tag">Personal profile</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-tab" onclick="selectFeature('content', this)">
+        <div class="tab-header">
+          <div class="tab-icon" style="background:var(--coral-pale)">📖</div>
+          <div><div class="tab-title">Content</div><div class="tab-sub">Expert articles & celebrity podcasts</div></div>
+        </div>
+        <div class="tab-body">
+          Articles by psychiatrists and ADHD specialists, a podcast series featuring celebrities with ADHD diagnoses — Paris Hilton, Adam Levine, Emma Watson — and a moderated community upload area with comments and reactions.
+          <div class="tag-list">
+            <span class="feature-tag">Expert articles</span>
+            <span class="feature-tag">Celebrity podcasts</span>
+            <span class="feature-tag">Community posts</span>
+            <span class="feature-tag">Comment sections</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-tab" onclick="selectFeature('wellness', this)">
+        <div class="tab-header">
+          <div class="tab-icon" style="background:var(--teal-pale)">🌿</div>
+          <div><div class="tab-title">Wellness</div><div class="tab-sub">Therapy, meditation & hospital search</div></div>
+        </div>
+        <div class="tab-body">
+          Guided mindfulness sessions designed for ADHD brains. Access licensed therapists for paid 1-on-1 sessions. Search nearby clinics and psychiatric institutions vetted for ADHD care.
+          <div class="tag-list">
+            <span class="feature-tag">Guided meditation</span>
+            <span class="feature-tag">1-on-1 therapy</span>
+            <span class="feature-tag">Hospital finder</span>
+            <span class="feature-tag">Licensed professionals</span>
+          </div>
+        </div>
+      </div>
+      <div class="feature-tab" onclick="selectFeature('shop', this)">
+        <div class="tab-header">
+          <div class="tab-icon" style="background:var(--amber-pale)">🛍️</div>
+          <div><div class="tab-title">Shop</div><div class="tab-sub">Marketplace & community support</div></div>
+        </div>
+        <div class="tab-body">
+          A curated marketplace where small businesses sell ADHD-friendly products — fidget tools, ergonomic seating, planners. Plus a donation section to sustain the Focusly community.
+          <div class="tag-list">
+            <span class="feature-tag">Fidget tools</span>
+            <span class="feature-tag">ADHD seating</span>
+            <span class="feature-tag">Small businesses</span>
+            <span class="feature-tag">Donations</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISION -->
+<div style="background:var(--white)">
+<section>
+  <div class="reveal">
+    <div class="section-label">Our Vision</div>
+    <h2 class="section-title">More than an app. A home.</h2>
+    <p class="section-body">Focusly is designed around one belief: people with ADHD thrive when they feel genuinely understood — not just managed.</p>
+  </div>
+  <div class="vision-grid reveal">
+    <div class="vision-card">
+      <div class="vision-emoji">🧠</div>
+      <div class="vision-title">Evidence-based</div>
+      <div class="vision-text">All content is produced or reviewed by licensed psychiatrists, psychologists, and ADHD researchers.</div>
+    </div>
+    <div class="vision-card">
+      <div class="vision-emoji">🤝</div>
+      <div class="vision-title">Community-first</div>
+      <div class="vision-text">Shared experience is healing. Focusly creates space for users to tell their stories and support each other.</div>
+    </div>
+    <div class="vision-card">
+      <div class="vision-emoji">🔒</div>
+      <div class="vision-title">Safe & moderated</div>
+      <div class="vision-text">All user-generated content is reviewed before publishing, ensuring the community stays constructive and supportive.</div>
+    </div>
+    <div class="vision-card">
+      <div class="vision-emoji">🌍</div>
+      <div class="vision-title">Accessible care</div>
+      <div class="vision-text">From free articles to paid therapy, Focusly meets users at every stage of their ADHD journey.</div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">Focus<em>ly</em></span>
+  <p>Designed with care for the ADHD community.</p>
+  <p style="margin-top:8px; font-size:12px; opacity:0.5">App concept &amp; product design · 2025</p>
+</footer>
+
+<script>
+  /* floating dots */
+  const dotsEl = document.getElementById('dots');
+  for (let i = 0; i < 18; i++) {
+    const d = document.createElement('div');
+    const size = 20 + Math.random() * 80;
+    d.className = 'dot';
+    Object.assign(d.style, {
+      width: size + 'px', height: size + 'px',
+      left: Math.random() * 100 + '%',
+      top: 10 + Math.random() * 80 + '%',
+      animationDuration: (14 + Math.random() * 18) + 's',
+      animationDelay: (-Math.random() * 18) + 's'
+    });
+    dotsEl.appendChild(d);
+  }
+
+  /* phone tab switching */
+  function switchPhoneTab(tab) {
+    document.querySelectorAll('.screen-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.phone-nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + tab).classList.add('active');
+    document.querySelector('[data-tab="' + tab + '"]').classList.add('active');
+  }
+
+  /* feature tab interaction — also syncs phone */
+  function selectFeature(tab, el) {
+    document.querySelectorAll('.feature-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    switchPhoneTab(tab);
+  }
+
+  /* scroll reveal */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
